@@ -12,7 +12,7 @@ const VIBES = {
 const VOID_WORDS = ["NULL", "VOID", "ERR_77", "LOST_DATA", "SYSTEM_FAIL", "ENTROPY", "ECHO_01", "REALITY_FLAW", "STATIC"];
 
 const App = () => {
-  const [seed, setSeed] = useState(Date.now());
+  const [seed, setSeed] = useState(() => Date.now());
   const [customImg, setCustomImg] = useState(null);
   const [shards, setShards] = useState([]);
   const [textElements, setTextElements] = useState([]);
@@ -20,7 +20,6 @@ const App = () => {
   const [currentVibe, setCurrentVibe] = useState('cyan');
   const artRef = useRef(null);
   
-  // High-quality curated image feed
   const imageUrl = customImg || `https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=800&q=80&sig=${seed}`;
 
   useEffect(() => {
@@ -87,8 +86,8 @@ const App = () => {
   return (
     <div className={`fixed inset-0 bg-black ${theme.primary} font-mono flex flex-col overflow-hidden transition-colors duration-700`}>
       
-      {/* HEADER HUD */}
-      <header className="p-4 md:p-8 flex justify-between items-start z-50 bg-gradient-to-b from-black via-black/80 to-transparent">
+      {/* HEADER HUD - Fixed height to avoid pushing content */}
+      <header className="h-24 p-4 md:p-8 flex justify-between items-start z-50 bg-gradient-to-b from-black via-black/80 to-transparent flex-shrink-0">
         <div>
           <h1 className="text-xl md:text-2xl font-black tracking-tighter italic flex items-center gap-2">
             DATA_VOID <Activity size={16} className="animate-pulse" />
@@ -107,10 +106,13 @@ const App = () => {
         </div>
       </header>
 
-      {/* STAGE */}
-      <main className="flex-1 flex items-center justify-center p-4 relative bg-grain">
-        <div ref={artRef} className={`relative w-full max-w-[min(88vw,480px)] aspect-[3/4] bg-zinc-950 border ${theme.border} overflow-hidden shadow-2xl transition-all duration-700 ${theme.glow}`}>
-          
+      {/* STAGE - Flex-grow and items-center for perfect PC centering */}
+      <main className="flex-grow flex items-center justify-center p-4 md:p-8 bg-grain overflow-hidden relative">
+        <div
+          ref={artRef}
+          className={`relative w-full aspect-[3/4] bg-zinc-950 border ${theme.border} overflow-hidden shadow-2xl transition-all duration-700 ${theme.glow}`}
+          style={{ maxWidth: 'min(85vw, 420px)', maxHeight: '70vh' }}
+        >
           <img src={imageUrl} className="absolute inset-0 w-full h-full object-cover opacity-20 grayscale contrast-125 pointer-events-none" alt="base" />
 
           <AnimatePresence>
@@ -141,16 +143,17 @@ const App = () => {
                 drag
                 dragConstraints={artRef}
                 onDragStart={() => setTextElements(prev => prev.map(t => t.id === txt.id ? {...t, opacity: 1} : t))}
+                onWheel={(e) => updateScale(txt.id, e.deltaY > 0 ? -0.1 : 0.1, true)}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: txt.opacity, scale: txt.scale }}
                 className="absolute z-40 cursor-move mix-blend-difference group touch-none"
                 style={{ top: `${txt.top}%`, left: `${txt.left}%`, rotate: txt.rotate }}
               >
-                <div className="absolute -top-8 left-0 opacity-0 group-hover:opacity-100 flex gap-2 pointer-events-none transition-opacity">
-                   <button onClick={(e) => { e.stopPropagation(); updateScale(txt.id, -0.2, true); }} className="cursor-pointer pointer-events-auto p-1 bg-white text-black rounded"><Minimize2 size={10}/></button>
-                   <button onClick={(e) => { e.stopPropagation(); updateScale(txt.id, 0.2, true); }} className="cursor-pointer pointer-events-auto p-1 bg-white text-black rounded"><Maximize2 size={10}/></button>
+                <div className="absolute -top-10 left-0 opacity-0 group-hover:opacity-100 flex gap-2 pointer-events-none transition-opacity">
+                   <button onClick={(e) => { e.stopPropagation(); updateScale(txt.id, -0.2, true); }} className="cursor-pointer pointer-events-auto p-1 bg-white text-black rounded shadow-lg"><Minimize2 size={10}/></button>
+                   <button onClick={(e) => { e.stopPropagation(); updateScale(txt.id, 0.2, true); }} className="cursor-pointer pointer-events-auto p-1 bg-white text-black rounded shadow-lg"><Maximize2 size={10}/></button>
                 </div>
-                <h3 className={`text-4xl md:text-6xl font-black italic tracking-tighter uppercase ${theme.primary} drop-shadow-[2px_2px_0px_rgba(255,255,255,0.3)]`}>
+                <h3 className={`text-4xl md:text-6xl font-black italic tracking-tighter uppercase ${theme.primary} drop-shadow-[2px_2px_0px_rgba(255,255,255,0.3)] select-none`}>
                   {txt.content}
                 </h3>
               </motion.div>
@@ -161,28 +164,25 @@ const App = () => {
         </div>
       </main>
 
-      {/* COMPACT CONTROL CENTER */}
-      <footer className="p-8 pb-10 flex flex-col items-center gap-6 bg-gradient-to-t from-black via-black/90 to-transparent">
-        <div className="flex items-center gap-3">
-          {/* Secondary Actions */}
-          <div className="flex gap-2 p-1 bg-zinc-900/50 rounded-2xl border border-zinc-800">
+      {/* FOOTER - Compacted for better vertical real estate on PC */}
+      <footer className="h-32 flex flex-col items-center justify-center bg-gradient-to-t from-black via-black/90 to-transparent flex-shrink-0">
+        <div className="flex items-center gap-4">
+          <div className="flex gap-1 p-1 bg-zinc-900/50 rounded-2xl border border-zinc-800">
             <ControlBtn icon={<RefreshCcw size={18}/>} onClick={() => {setSeed(Date.now()); setShards([]); setTextElements([]); setCustomImg(null);}} />
-            <label className="cursor-pointer p-3 text-zinc-600 hover:text-white transition-all">
+            <label className="cursor-pointer p-3 text-zinc-600 hover:text-white transition-all active:scale-90">
               <Upload size={18} />
               <input type="file" className="hidden" onChange={handleUpload} accept="image/*" />
             </label>
           </div>
 
-          {/* Primary Action */}
           <button 
             onClick={addShard} 
-            className="cursor-pointer w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center bg-white text-black shadow-2xl hover:bg-cyan-400 active:scale-90 transition-all z-10"
+            className="cursor-pointer w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center bg-white text-black shadow-2xl hover:bg-white/90 active:scale-90 transition-all z-10"
           >
-            <Zap size={28} fill="currentColor" />
+            <Zap size={24} fill="currentColor" />
           </button>
 
-          {/* Creative Actions */}
-          <div className="flex gap-2 p-1 bg-zinc-900/50 rounded-2xl border border-zinc-800">
+          <div className="flex gap-1 p-1 bg-zinc-900/50 rounded-2xl border border-zinc-800">
             <ControlBtn icon={<Type size={18}/>} onClick={addText} />
             <ControlBtn icon={<Download size={18}/>} onClick={exportArt} />
             <ControlBtn icon={<Trash2 size={18}/>} onClick={() => {setShards([]); setTextElements([])}} />
