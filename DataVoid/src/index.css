@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-black text-cyan-500 overflow-hidden select-none;
+    margin: 0;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.animate-scan {
+  animation: scanline 8s linear infinite;
+}
+
+.bg-grain {
+  background-image: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+}
